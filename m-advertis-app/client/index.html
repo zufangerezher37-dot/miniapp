@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M_ADVERTIS - Digital Solution</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --gray: #6b7280;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .app-container {
+            max-width: 430px;
+            margin: 0 auto;
+            background: var(--light);
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='m0 40l40-40h-40v40zm40 0v-40h-40l40 40z'/%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo-accent {
+            color: #fbbf24;
+        }
+
+        .user-balance {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            border-radius: 15px;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .balance-amount {
+            font-size: 1.4em;
+            font-weight: 700;
+        }
+
+        /* Navigation */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background: var(--card-bg);
+            padding: 12px 0;
+            border-top: 1px solid #e5e7eb;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 430px;
+            z-index: 1000;
+            box-shadow: 0 -4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--gray);
+            font-size: 0.75em;
+            transition: all 0.3s ease;
+            padding: 8px 12px;
+            border-radius: 12px;
+            min-width: 60px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .nav-icon {
+            font-size: 1.4em;
+            margin-bottom: 4px;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 20px 15px;
+            padding-bottom: 80px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Card Components */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid #f1f5f9;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: float 20s infinite linear;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin: 8px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        /* VIP Grid */
+        .vip-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .vip-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vip-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        .vip-card.premium::before {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .vip-card.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            transform: scale(1.02);
+        }
+
+        .vip-level {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .vip-amount {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--secondary);
+            margin: 8px 0;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Advertisement Cards */
+        .advert-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .advert-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .advert-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px -5px rgba(0,0,0,0.15);
+        }
+
+        .advert-thumbnail {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .advert-thumbnail::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+        }
+
+        .advert-content {
+            padding: 16px;
+        }
+
+        .advert-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .advert-description {
+            color: var(--gray);
+            font-size: 0.9em;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .advert-reward {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            color: var(--primary);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+            font-size: 0.9em;
+        }
+
+        /* Loading States */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--success);
+            z-index: 10000;
+            animation: slideInRight 0.5s ease;
+            max-width: 320px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 430px) {
+            .app-container {
+                max-width: 100%;
+            }
+            
+            .main-content {
+                padding: 16px 12px;
+                padding-bottom: 80px;
+            }
+            
+            .stats-grid, .vip-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .card {
+                padding: 16px;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --light: #1f2937;
+                --dark: #f9fafb;
+                --card-bg: #374151;
+                --gray: #9ca3af;
+            }
+            
+            .form-input {
+                background: #4b5563;
+                border-color: #6b7280;
+                color: white;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">M_<span class="logo-accent">ADVERTIS</span></div>
+            <div class="user-balance">
+                <div>Balance</div>
+                <div class="balance-amount" id="user-balance">0 ETB</div>
+            </div>
+        </header>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active" data-page="home">
+                <i class="fas fa-home nav-icon"></i>
+                <span>Home</span>
+            </a>
+            <a href="#" class="nav-item" data-page="advert">
+                <i class="fas fa-tv nav-icon"></i>
+                <span>Ads</span>
+            </a>
+            <a href="#" class="nav-item" data-page="task">
+                <i class="fas fa-tasks nav-icon"></i>
+                <span>Tasks</span>
+            </a>
+            <a href="#" class="nav-item" data-page="withdraw">
+                <i class="fas fa-wallet nav-icon"></i>
+                <span>Withdraw</span>
+            </a>
+            <a href="#" class="nav-item" data-page="mine">
+                <i class="fas fa-user nav-icon"></i>
+                <span>Profile</span>
+            </a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Page -->
+            <div id="home-page" class="page active">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Today's Opportunities</h2>
+                        <span class="pulse">🔥</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Today's Earnings</div>
+                            <div class="stat-value">250 ETB</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Earnings</div>
+                            <div class="stat-value">1,500 ETB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Quick Stats</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Level</div>
+                            <div class="stat-value">2</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">VIP Tier</div>
+                            <div class="stat-value">VIP 3</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Referrals</div>
+                            <div class="stat-value">15</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Coins</div>
+                            <div class="stat-value">1,250</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Quick Actions</h2>
+                    <button class="btn btn-primary" onclick="showPage('advert')">
+                        <i class="fas fa-play-circle"></i>
+                        Watch Ads & Earn
+                    </button>
+                    <button class="btn btn-success" style="margin-top: 12px;" onclick="showReferralSection()">
+                        <i class="fas fa-share-alt"></i>
+                        Invite Friends & Earn 25%
+                    </button>
+                </div>
+            </div>
+
+            <!-- Advert Page -->
+            <div id="advert-page" class="page">
+                <div class="card">
+                    <h2 class="card-title">Today's Advertisements</h2>
+                    <p style="color: var(--gray); margin-bottom: 0;">Watch complete videos to earn coins</p>
+                </div>
+
+                <div class="advert-grid" id="advert-list">
+                    <!-- Ads will be loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Task Page -->
+            <div id="task-page" class="page">
+                <div class="card">
+                    <h2 class="card-title">Task Center</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Level</div>
+                            <div class="stat-value">2</div>
+                            <div class="stat-label">15/30 People</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">VIP Tier</div>
+                            <div class="stat-value">VIP 3</div>
+                            <div class="stat-label">5,000 ETB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Referral Link</h2>
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="referral-link" 
+                               value="https://t.me/M_ADVERTIS_bot?start=ref12345" readonly>
+                    </div>
+                    <button class="btn btn-success" onclick="copyReferralLink()">
+                        <i class="fas fa-copy"></i> Copy Link
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Social Media Tasks</h2>
+                    <div id="task-list">
+                        <!-- Tasks loaded dynamically -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Coin to ETB Conversion</h2>
+                    <div id="conversion-list">
+                        <!-- Conversion options loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Withdraw Page -->
+            <div id="withdraw-page" class="page">
+                <div class="card">
+                    <h2 class="card-title">Withdraw Funds</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Amount (ETB)</label>
+                        <input type="number" class="form-input" id="withdraw-amount" 
+                               placeholder="Enter amount" min="500" max="100000">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Bank</label>
+                        <select class="form-input" id="bank-option">
+                            <option value="">Select Bank</option>
+                            <option value="cbe">Commercial Bank of Ethiopia</option>
+                            <option value="awash">Awash Bank</option>
+                            <option value="dashen">Dashen Bank</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Account Number</label>
+                        <input type="text" class="form-input" id="account-number" 
+                               placeholder="Bank account number">
+                    </div>
+
+                    <button class="btn btn-success" onclick="submitWithdrawal()">
+                        <i class="fas fa-paper-plane"></i> Submit Withdrawal Request
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Withdrawal Requirements</h2>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="padding: 12px 0; border-bottom: 1px solid #e5e7eb;">
+                            <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                            Minimum 5 referrals
+                        </li>
+                        <li style="padding: 12px 0; border-bottom: 1px solid #e5e7eb;">
+                            <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                            Minimum 500 ETB balance
+                        </li>
+                        <li style="padding: 12px 0;">
+                            <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                            Complete social media tasks
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Mine Page -->
+            <div id="mine-page" class="page">
+                <div class="card">
+                    <div style="text-align: center;">
+                        <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: white; font-size: 2em;">
+                            👤
+                        </div>
+                        <h2 style="margin-bottom: 8px;" id="user-fullname">User Name</h2>
+                        <p style="color: var(--gray);" id="user-phone">+251 *** *** ***</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Account Settings</h2>
+                    <div class="menu-list">
+                        <div class="menu-item" style="display: flex; justify-content: between; align-items: center; padding: 16px 0; border-bottom: 1px solid #e5e7eb; cursor: pointer;" onclick="showChangePassword()">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <i class="fas fa-key" style="color: var(--primary);"></i>
+                                <span>Change Password</span>
+                            </div>
+                            <i class="fas fa-chevron-right" style="color: var(--gray);"></i>
+                        </div>
+                        <div class="menu-item" style="display: flex; justify-content: between; align-items: center; padding: 16px 0; border-bottom: 1px solid #e5e7eb; cursor: pointer;" onclick="showSecuritySettings()">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <i class="fas fa-shield-alt" style="color: var(--success);"></i>
+                                <span>Security Settings</span>
+                            </div>
+                            <i class="fas fa-chevron-right" style="color: var(--gray);"></i>
+                        </div>
+                        <div class="menu-item" style="display: flex; justify-content: between; align-items: center; padding: 16px 0; cursor: pointer;" onclick="contactSupport()">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <i class="fas fa-headset" style="color: var(--warning);"></i>
+                                <span>Help & Support</span>
+                            </div>
+                            <i class="fas fa-chevron-right" style="color: var(--gray);"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Contact</h2>
+                    <button class="btn btn-primary" style="margin-bottom: 12px;" onclick="sendMessage()">
+                        <i class="fas fa-envelope"></i> Send Message
+                    </button>
+                    <button class="btn btn-success" onclick="contactTelegram()">
+                        <i class="fab fa-telegram"></i> Telegram Support
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
